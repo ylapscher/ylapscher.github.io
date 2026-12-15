@@ -1,9 +1,8 @@
 'use client';
 
-import { useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
 import type { Project } from '../data/projects-data';
 import { monoStyles } from '../lib/typography';
+import ScrollStack from './ScrollStack';
 
 type SectionKey =
   | 'contextAndProblem'
@@ -24,39 +23,14 @@ const sections: { key: SectionKey; label: string; shortLabel: string }[] = [
   { key: 'reflectionAndLessonsLearned', label: 'Reflection & Lessons Learned', shortLabel: 'Reflection' },
 ];
 
-function SectionCard({ label, content }: { label: string; content: string }) {
+function SectionCard({ label, content, step, total }: { label: string; content: string; step: number; total: number }) {
   return (
-    <div className="min-h-[240px] sm:min-h-[220px] flex flex-col justify-center bg-paper p-6 sm:p-8 ring-1 ring-rule-hi">
-      <p className={`${monoStyles.eyebrow} mb-3 text-signal`}>Case study</p>
+    <div className="min-h-[15rem] sm:min-h-[13.5rem] flex flex-col justify-center bg-paper p-6 sm:p-8 ring-1 ring-rule-hi shadow-[0_-8px_18px_-14px_rgba(0,0,0,0.28)]">
+      <p className={`${monoStyles.eyebrow} mb-3 text-signal`}>
+        {String(step).padStart(2, '0')} / {String(total).padStart(2, '0')}
+      </p>
       <h3 className="font-bold text-lg sm:text-xl mb-4 text-ink">{label}</h3>
       <p className="text-muted text-sm sm:text-base leading-relaxed">{content}</p>
-    </div>
-  );
-}
-
-function StorySlide({
-  label,
-  content,
-  index,
-  onActive,
-}: {
-  label: string;
-  content: string;
-  index: number;
-  onActive: (index: number) => void;
-}) {
-  return (
-    <div className="h-[58vh] sm:h-[62vh] md:h-[66vh] sticky top-16 sm:top-20 flex items-center">
-      <motion.div
-        initial={{ opacity: 0, y: 32 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.3 }}
-        onViewportEnter={() => onActive(index)}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full"
-      >
-        <SectionCard label={label} content={content} />
-      </motion.div>
     </div>
   );
 }
@@ -65,56 +39,16 @@ type ProjectStoryTimelineProps = {
   project: Project;
 };
 
+/** The case study as a pinned card stack; see ScrollStack. */
 export default function ProjectStoryTimeline({ project }: ProjectStoryTimelineProps) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const prefersReducedMotion = useReducedMotion();
-
-  if (prefersReducedMotion) {
-    return (
-      <div className="space-y-6">
-        {sections.map(({ key, label }) => (
-          <SectionCard key={key} label={label} content={project[key]} />
-        ))}
-      </div>
-    );
-  }
-
   return (
-    <div className="relative md:grid md:grid-cols-[auto_1fr] md:gap-10">
-      <div className="hidden md:flex flex-col items-center sticky top-16 self-start h-[66vh] justify-center gap-1 py-4">
-        <div className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-px bg-rule" aria-hidden="true" />
-        {sections.map(({ shortLabel }, index) => {
-          const isActive = index === activeIndex;
-          return (
-            <span
-              key={shortLabel}
-              className={`relative z-[1] ${monoStyles.label} block text-center px-2 py-1 transition-all duration-300 ${
-                isActive ? 'text-signal-ink bg-signal scale-105' : 'text-muted bg-paper'
-              }`}
-            >
-              {shortLabel}
-            </span>
-          );
-        })}
-      </div>
-
-      <div className="md:hidden sticky top-16 z-[2] flex justify-center pb-3">
-        <span className={`${monoStyles.label} text-signal-ink bg-signal px-3 py-1`}>
-          {sections[activeIndex]?.shortLabel}
-        </span>
-      </div>
-
-      <div>
-        {sections.map(({ key, label }, index) => (
-          <StorySlide
-            key={key}
-            label={label}
-            content={project[key]}
-            index={index}
-            onActive={setActiveIndex}
-          />
-        ))}
-      </div>
-    </div>
+    <ScrollStack
+      railAriaLabel="Jump to case study section"
+      items={sections.map(({ key, label, shortLabel }, index) => ({
+        key,
+        railLabel: shortLabel,
+        content: <SectionCard label={label} content={project[key]} step={index + 1} total={sections.length} />,
+      }))}
+    />
   );
 }

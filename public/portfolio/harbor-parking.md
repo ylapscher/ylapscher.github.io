@@ -24,7 +24,7 @@ Evaluated calendar-based solutions vs. custom build. Chose to build a custom sol
 
 ## Solution and execution
 
-Built a real-time parking availability dashboard with reservation capabilities. Implemented notifications for reservation confirmations and reminders.
+Built a live garage map where residents share their spot for a time window and neighbors claim it in two taps. A building admin verifies every resident and spot before they can take part, and a Postgres constraint makes double-booking impossible rather than merely unlikely. Residents and managers can try it all in a seeded demo before signing up.
 
 ## Outcomes
 
