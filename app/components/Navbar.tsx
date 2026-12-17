@@ -4,11 +4,27 @@ import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { SunIcon, MoonIcon } from '@heroicons/react/24/outline';
-import { LINKEDIN_URL, RESUME_URL } from '../lib/site';
+import { BOOKING_URL, LINKEDIN_URL, RESUME_URL } from '../lib/site';
 import { monoStyles } from '../lib/typography';
 
 /** Normalises a path so "/", "" and "/foo/" compare correctly. */
 const normalize = (p?: string) => (!p || p === '/' ? '/' : p.replace(/\/$/, ''));
+
+/** The persistent booking button, same square orange as the hero CTA. */
+function GetInTouch({ compact = false }: { compact?: boolean }) {
+  return (
+    <a
+      href={BOOKING_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`inline-flex items-center bg-signal text-signal-ink font-semibold hover:brightness-110 transition
+                  focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal
+                  ${compact ? 'h-8 px-3 text-xs' : 'h-8 px-4 text-sm'}`}
+    >
+      Get in touch
+    </a>
+  );
+}
 
 /** Extracted so the desktop and mobile clusters stop duplicating 24 path points. */
 function LinkedInLink({ onClick }: { onClick?: () => void }) {
@@ -31,8 +47,8 @@ function LinkedInLink({ onClick }: { onClick?: () => void }) {
 const navLinks = [
   { href: '/', label: 'Experience' },
   { href: '/portfolio', label: 'Portfolio' },
-  { href: '/hobbies', label: 'Hobbies' },
   { href: '/services', label: 'Services' },
+  { href: '/hobbies', label: 'Hobbies' },
   { href: '/travel', label: 'Travel' },
 ];
 
@@ -185,11 +201,13 @@ export default function Navbar() {
                 </a>
                 <LinkedInLink />
                 {renderDarkModeToggle()}
+                <GetInTouch />
               </div>
             </div>
 
             {/* Mobile menu button */}
-            <div className="md:hidden flex items-center gap-4">
+            <div className="md:hidden flex items-center gap-3">
+              <GetInTouch compact />
               {renderDarkModeToggle()}
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}

@@ -23,9 +23,10 @@ Do not use this site for legal, tax, or investment advice, for medical or emerge
 
 ## Pages
 
-- [Home](https://lapscher.com/index.md): career timeline, experience, education, and skills
+- [Home](https://lapscher.com/index.md): what he's doing now, ways to work together, career timeline, education, and skills
 - [About](https://lapscher.com/about.md): who Joe Lapscher is and how he works
 - [Services](https://lapscher.com/services.md): cost reduction, fractional CPO, websites, mentoring, booking
+- [Cost reduction](https://lapscher.com/services/cost-reduction.md): what gets reviewed, how an engagement runs, contingency pricing
 - [Guidance](https://lapscher.com/services/guidance.md): resume/interview prep, product coaching, AI coding tools
 - [Portfolio](https://lapscher.com/portfolio.md): shipped websites and product case studies
 - [Contact](https://lapscher.com/contact.md): email, form, LinkedIn, and booking

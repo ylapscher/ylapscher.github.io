@@ -9,6 +9,24 @@ Joe Lapscher (also Yoel Lapscher) is a partner at Expense Reduction Coaching in 
 **Contact:** https://lapscher.com/contact
 **Résumé:** https://drive.google.com/file/d/1EqxPiOXn3-ao_I5GsP--dh6qYyzUFGsG/view
 
+## Now
+
+Updated December 2026.
+
+- **Work:** Partner at Expense Reduction Coaching, finding savings for $10M–$100M operators. (https://lapscher.com/services/cost-reduction)
+- **Building:** Taking a few fractional product and website projects. (https://lapscher.com/portfolio)
+- **Giving back:** Volunteering with the Adaptive Climbing Group in northern New Jersey. (https://www.adaptiveclimbinggroup.org/northern-new-jersey)
+- **Off the clock:** Jazz piano, hot yoga, improv, and the occasional haircut. (https://lapscher.com/hobbies)
+
+## Ways to work with me
+
+- **Operational cost reduction.** Lower bills for telecom, merchant processing, payroll, insurance, and utilities. For: CEOs and CFOs of $10M–$100M manufacturers, hospitality groups, and 3PLs.
+- **Fractional CPO / product leadership.** Product foundations, a roadmap people trust, and a team that can run it. For: Early to growth-stage startups without a senior product lead.
+- **Freelance website development.** A fast, custom site shipped in weeks, from concept to deployment. For: Small businesses and founders who need a site that does a job.
+- **PM mentoring & interview prep.** A sharper résumé, better interviews, and a clearer career plan. For: Aspiring and junior product managers.
+
+Details: https://lapscher.com/services.md
+
 ## Experience
 
 - **Partner, Expense Reduction Coaching** (2026 – Present): Finds savings in telecom, payments, payroll, insurance, and utilities for $10M–$100M operators. No savings, no fee.

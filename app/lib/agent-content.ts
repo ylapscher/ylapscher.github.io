@@ -1,4 +1,5 @@
-import { experiences, skills } from '../data/home-data';
+import { experiences, now, nowUpdated, skills } from '../data/home-data';
+import { costReductionSteps, services, spendCategories } from '../data/services-data';
 import { projects } from '../data/projects-data';
 import {
   BOOKING_URL,
@@ -18,6 +19,16 @@ const experienceLines = experiences
     (item) =>
       `- **${item.role}, ${item.company}** (${item.duration}): ${item.achievements[0]}`
   )
+  .join('\n');
+
+const absolute = (href: string) => (href.startsWith('http') ? href : `${SITE_URL}${href}`);
+
+const nowLines = now
+  .map((item) => `- **${item.label}:** ${item.text}${item.href ? ` (${absolute(item.href)})` : ''}`)
+  .join('\n');
+
+const serviceLines = services
+  .map((service) => `- **${service.title}.** ${service.outcome} For: ${service.audience}`)
   .join('\n');
 
 const projectLines = projects
@@ -55,9 +66,10 @@ Do not use this site for legal, tax, or investment advice, for medical or emerge
 
 ## Pages
 
-- [Home](${SITE_URL}/index.md): career timeline, experience, education, and skills
+- [Home](${SITE_URL}/index.md): what he's doing now, ways to work together, career timeline, education, and skills
 - [About](${SITE_URL}/about.md): who ${SITE_NAME} is and how he works
 - [Services](${SITE_URL}/services.md): cost reduction, fractional CPO, websites, mentoring, booking
+- [Cost reduction](${SITE_URL}/services/cost-reduction.md): what gets reviewed, how an engagement runs, contingency pricing
 - [Guidance](${SITE_URL}/services/guidance.md): resume/interview prep, product coaching, AI coding tools
 - [Portfolio](${SITE_URL}/portfolio.md): shipped websites and product case studies
 - [Contact](${SITE_URL}/contact.md): email, form, LinkedIn, and booking
@@ -83,6 +95,18 @@ ${SITE_NAME} (also ${SITE_ALTERNATE_NAME}) is a partner at Expense Reduction Coa
 **Email:** ${CONTACT_EMAIL}
 **Contact:** ${SITE_URL}/contact
 **Résumé:** ${RESUME_URL}
+
+## Now
+
+Updated ${nowUpdated}.
+
+${nowLines}
+
+## Ways to work with me
+
+${serviceLines}
+
+Details: ${SITE_URL}/services.md
 
 ## Experience
 
@@ -166,29 +190,53 @@ Last updated: August 2026. Location of the operator: ${NAP.addressLocality}, ${N
 }
 
 export function buildServicesMarkdown(): string {
+  const sections = services
+    .map(
+      (service) => `## ${service.title}
+
+${service.outcome}
+
+- **For:** ${service.audience}
+- **Format:** ${service.format}
+- **More:** ${absolute(service.link.href.startsWith('/services/') ? `${service.link.href}.md` : service.link.href)}`
+    )
+    .join('\n\n');
+
   return `# Services — ${SITE_NAME}
 
 ${SITE_NAME} is a partner at Expense Reduction Coaching by day and also takes a small number of product, web, and mentoring engagements.
 
-## Operational cost reduction
-
-For CEOs and CFOs of roughly $10M–$100M manufacturers, hospitality groups, and 3PLs. The work finds savings in indirect spend (telecom, merchant processing, supplies, payroll, insurance, utilities, and similar categories). Pricing is contingency: no savings, no fee.
-
-## Fractional CPO / product leadership
-
-Strategic product leadership for early-to-growth startups: foundations, roadmaps, and scaling a product team.
-
-## Freelance website development
-
-Custom sites with modern tooling, from concept through deployment.
-
-## PM mentoring and interview prep
-
-Resume reviews, interview coaching, and career strategy for aspiring and junior product managers.
+${sections}
 
 Book a 15-minute intro: ${BOOKING_URL}
 Email: ${CONTACT_EMAIL}
 Guidance-only page: ${SITE_URL}/services/guidance.md
+`;
+}
+
+export function buildCostReductionMarkdown(): string {
+  const categories = spendCategories.map((c) => `- **${c.name}:** ${c.detail}`).join('\n');
+  const steps = costReductionSteps
+    .map((step, i) => `${i + 1}. **${step.title}** (${step.when}): ${step.body}`)
+    .join('\n');
+
+  return `# Cost reduction — ${SITE_NAME}
+
+Through Expense Reduction Coaching, ${SITE_NAME} helps CEOs and CFOs of $10M–$100M manufacturers, hospitality groups, and 3PLs cut indirect spend. Pricing is contingency: no savings, no fee.
+
+## What gets reviewed
+
+${categories}
+
+## How it works
+
+${steps}
+
+The fee is a share of verified savings, charged only once savings are realized. No percentage is published; ask on the intro call.
+
+Book a 15-minute savings review: ${BOOKING_URL}
+Email: ${CONTACT_EMAIL}
+All services: ${SITE_URL}/services.md
 `;
 }
 
