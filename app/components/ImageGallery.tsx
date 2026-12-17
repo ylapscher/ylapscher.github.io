@@ -147,16 +147,23 @@ export default function ImageGallery({
       )}
 
       {displayImages.length > 1 && (
-        <div className="flex justify-center gap-2 mt-4">
+        <div className="flex justify-center mt-3">
           {displayImages.map((_, index) => (
+            // 24px hit area around the 8px dot, so it is tappable on touch.
             <button
               key={index}
               onClick={() => setCurrentIndex(index)}
-              className={`w-2 h-2 transition-colors ${
-                index === currentIndex ? 'bg-signal' : 'bg-rule-hi hover:bg-muted'
-              }`}
+              className="group w-6 h-6 flex items-center justify-center"
               aria-label={`Go to image ${index + 1}`}
-            />
+              aria-current={index === currentIndex ? 'true' : undefined}
+            >
+              <span
+                aria-hidden="true"
+                className={`w-2 h-2 transition-colors ${
+                  index === currentIndex ? 'bg-signal' : 'bg-rule-hi group-hover:bg-muted'
+                }`}
+              />
+            </button>
           ))}
         </div>
       )}
