@@ -24,12 +24,12 @@ export default function PageHeader({
         {eyebrow}
       </p>
       <Heading
-        className="mt-3 font-bold text-ink tracking-claim text-balance text-3xl sm:text-[2.6rem] leading-[1.06]"
+        className="mt-3 font-bold text-ink tracking-claim text-balance text-[2rem] sm:text-5xl leading-[1.05]"
       >
         {title}
       </Heading>
       {children && (
-        <p className="mt-4 max-w-[52ch] text-muted text-base sm:text-[1.03rem] leading-relaxed">{children}</p>
+        <p className="mt-4 max-w-[56ch] text-muted text-[1.0625rem] sm:text-lg leading-relaxed">{children}</p>
       )}
     </div>
   );

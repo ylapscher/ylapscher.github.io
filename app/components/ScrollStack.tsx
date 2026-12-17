@@ -148,7 +148,7 @@ export default function ScrollStack({ items, railAriaLabel }: ScrollStackProps) 
               <div
                 role="listitem"
                 className="motion-safe:sticky motion-safe:top-[var(--stack-top)] motion-safe:md:top-[var(--stack-top-md)]
-                           motion-safe:h-[46vh] motion-safe:last:h-auto pointer-events-none"
+                           motion-safe:h-[max(30vh,16rem)] motion-safe:md:h-[max(22vh,12.5rem)] motion-safe:last:h-auto pointer-events-none"
                 style={
                   {
                     zIndex: index + 1,

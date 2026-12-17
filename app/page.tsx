@@ -3,7 +3,11 @@ import Link from 'next/link';
 import ExperienceTimeline from './components/ExperienceTimeline';
 import FieldNotes from './components/FieldNotes';
 import JsonLd from './components/JsonLd';
+import LifeOutsideWork from './components/LifeOutsideWork';
+import NowBlock from './components/NowBlock';
 import PageHeader from './components/PageHeader';
+import SelectedWork from './components/SelectedWork';
+import WorkWithMe from './components/WorkWithMe';
 import { career, experiences, initiatives, skills } from './data/home-data';
 import { BOOKING_URL, RESUME_URL } from './lib/site';
 import { personSchema } from './lib/structured-data';
@@ -19,20 +23,37 @@ export default function Home() {
           <div className="relative grid grid-cols-1 md:grid-cols-[1.42fr_1fr] gap-8 md:gap-12 items-center py-12 sm:py-16 md:py-20">
             {/* Left column: the claim */}
             <div>
+              {/* Mobile: a small headshot byline instead of a full-screen portrait. */}
+              <div className="md:hidden mb-6 flex items-center gap-3 motion-safe:animate-rise">
+                <span className="relative block h-12 w-12 shrink-0 overflow-hidden rounded-full ring-1 ring-rule-hi">
+                  <Image
+                    src="/images/profile-portrait.jpg"
+                    alt=""
+                    fill
+                    priority
+                    sizes="48px"
+                    className="object-cover object-top"
+                  />
+                </span>
+                <span className="leading-tight">
+                  <span className="block font-semibold text-ink">Joe Lapscher</span>
+                  <span className={`${monoStyles.eyebrow} block mt-1`}>Engineer · Product · Cost reduction</span>
+                </span>
+              </div>
+
               <h1
                 className="font-bold text-ink tracking-claim text-balance
-                           text-[2.1rem] leading-[1.03] sm:text-5xl md:text-[3.4rem] md:leading-[1.015]
+                           text-[2.4rem] leading-[1.03] sm:text-[3.25rem] md:text-[4.25rem] md:leading-[1]
                            motion-safe:animate-rise"
               >
                 Ten years finding money that&rsquo;s{' '}
                 <span className="text-signal">stuck</span>.
               </h1>
 
-              <p className="mt-5 max-w-[46ch] text-muted text-base sm:text-[1.03rem] leading-relaxed motion-safe:animate-rise [animation-delay:70ms]">
-                Industrial engineer <span className="font-mono text-ink text-[0.94em]">&rarr;</span>{' '}
-                software engineer <span className="font-mono text-ink text-[0.94em]">&rarr;</span>{' '}
-                chief product officer. Now I find operational cost savings at
-                Expense Reduction Coaching.
+              <p className="mt-6 max-w-[48ch] text-muted text-[1.0625rem] sm:text-lg leading-relaxed motion-safe:animate-rise [animation-delay:70ms]">
+                Engineer turned product leader. I&rsquo;ve built payments, lending, and
+                working-capital products, and now I help operators find savings. I also
+                build websites and mentor new PMs.
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4 motion-safe:animate-rise [animation-delay:140ms]">
@@ -44,14 +65,14 @@ export default function Home() {
                              hover:brightness-110 focus-visible:outline focus-visible:outline-2
                              focus-visible:outline-offset-2 focus-visible:outline-signal transition"
                 >
-                  Work with me
+                  Get in touch
                 </a>
                 <Link
                   href="/portfolio"
-                  className={`${monoStyles.label} text-ink border-b border-rule-hi pb-0.5
+                  className="text-sm font-semibold text-ink border-b border-rule-hi pb-0.5
                              hover:border-signal hover:text-signal focus-visible:outline
                              focus-visible:outline-2 focus-visible:outline-offset-2
-                             focus-visible:outline-signal transition-colors`}
+                             focus-visible:outline-signal transition-colors"
                 >
                   See what I&rsquo;ve built &rarr;
                 </Link>
@@ -69,7 +90,7 @@ export default function Home() {
             </div>
 
             {/* Right column: portrait, hard-edged rather than a circle */}
-            <div className="w-full max-w-[336px] md:ml-auto motion-safe:animate-rise [animation-delay:110ms]">
+            <div className="hidden md:block w-full max-w-[336px] md:ml-auto motion-safe:animate-rise [animation-delay:110ms]">
               <div className="relative aspect-[4/5] ring-1 ring-rule-hi">
                 <Image
                   src="/images/profile-portrait.jpg"
@@ -123,16 +144,34 @@ export default function Home() {
         </div>
       </header>
 
-      <main className="container mx-auto px-4 sm:px-6 max-w-4xl">
+      <main className="container mx-auto px-4 sm:px-6 max-w-4xl space-y-20 sm:space-y-28 pt-14 sm:pt-20 pb-16 sm:pb-20">
+        <NowBlock />
+
+        <WorkWithMe />
+
         {/* Work Experience Section */}
-        <section id="experience" className="mt-12 sm:mt-16 mb-12 sm:mb-16 md:mb-20 scroll-mt-24">
-          <PageHeader as="h2" eyebrow="§ 2013 — present" title="Experience" />
+        <section id="experience" className="scroll-mt-24">
+          <div className="flex flex-wrap items-end justify-between gap-x-6">
+            <PageHeader as="h2" eyebrow="§ 2013 — present" title="Experience" />
+            <a
+              href={RESUME_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mb-10 sm:mb-12 text-sm font-semibold text-signal hover:brightness-110"
+            >
+              Full résumé <span aria-hidden="true">&#8599;</span>
+            </a>
+          </div>
           <ExperienceTimeline experiences={experiences} />
         </section>
 
-        <section id="education-skills" className="mt-16 sm:mt-20 mb-16 sm:mb-20 scroll-mt-24">
+        <SelectedWork />
+
+        <section id="education-skills" className="scroll-mt-24">
           <FieldNotes skills={skills} initiatives={initiatives} />
         </section>
+
+        <LifeOutsideWork />
       </main>
     </>
   );

@@ -10,6 +10,7 @@ import { projects } from '../app/data/projects-data';
 import {
   buildAboutMarkdown,
   buildContactMarkdown,
+  buildCostReductionMarkdown,
   buildGuidanceMarkdown,
   buildHobbiesMarkdown,
   buildHomeMarkdown,
@@ -37,6 +38,7 @@ write('about.md', buildAboutMarkdown());
 write('contact.md', buildContactMarkdown());
 write('privacy.md', buildPrivacyMarkdown());
 write('services.md', buildServicesMarkdown());
+write('services/cost-reduction.md', buildCostReductionMarkdown());
 write('services/guidance.md', buildGuidanceMarkdown());
 write('portfolio.md', buildPortfolioMarkdown());
 write('hobbies.md', buildHobbiesMarkdown());

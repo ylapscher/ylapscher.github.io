@@ -49,6 +49,35 @@ export const career: ReadonlyArray<{
   { year: '2026', company: 'ERC', current: true },
 ] as const;
 
+/**
+ * "What I'm doing now" on the homepage. Bump `nowUpdated` when the list
+ * changes; it's shown so readers know how fresh it is.
+ */
+export const nowUpdated = 'December 2026';
+
+export const now: ReadonlyArray<{ label: string; text: string; href?: string }> = [
+  {
+    label: 'Work',
+    text: 'Partner at Expense Reduction Coaching, finding savings for $10M–$100M operators.',
+    href: '/services/cost-reduction',
+  },
+  {
+    label: 'Building',
+    text: 'Taking a few fractional product and website projects.',
+    href: '/portfolio',
+  },
+  {
+    label: 'Giving back',
+    text: 'Volunteering with the Adaptive Climbing Group in northern New Jersey.',
+    href: 'https://www.adaptiveclimbinggroup.org/northern-new-jersey',
+  },
+  {
+    label: 'Off the clock',
+    text: 'Jazz piano, hot yoga, improv, and the occasional haircut.',
+    href: '/hobbies',
+  },
+];
+
 export const experiences: Experience[] = [
   {
     role: 'Partner',

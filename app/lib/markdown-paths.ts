@@ -11,6 +11,7 @@ const STATIC_MARKDOWN_PAGES: Readonly<Record<string, string>> = {
   '/contact': '/contact.md',
   '/privacy': '/privacy.md',
   '/services': '/services.md',
+  '/services/cost-reduction': '/services/cost-reduction.md',
   '/services/guidance': '/services/guidance.md',
   '/portfolio': '/portfolio.md',
   '/hobbies': '/hobbies.md',
