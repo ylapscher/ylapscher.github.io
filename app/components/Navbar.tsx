@@ -84,6 +84,29 @@ export default function Navbar() {
     </button>
   );
 
+  // Close the mobile menu whenever the route changes.
+  useEffect(() => {
+    setIsMenuOpen(false);
+  }, [pathname]);
+
+  // While the mobile menu is open: lock page scroll, close on Escape, and
+  // close if the viewport grows past the md breakpoint.
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const { overflow } = document.body.style;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setIsMenuOpen(false);
+    const mq = window.matchMedia('(min-width: 768px)');
+    const onMq = () => mq.matches && setIsMenuOpen(false);
+    window.addEventListener('keydown', onKey);
+    mq.addEventListener('change', onMq);
+    return () => {
+      document.body.style.overflow = overflow;
+      window.removeEventListener('keydown', onKey);
+      mq.removeEventListener('change', onMq);
+    };
+  }, [isMenuOpen]);
+
   // Add intersection observer for section highlighting
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -108,12 +131,19 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className="sticky top-0 z-10 bg-paper/85 backdrop-blur-sm border-b border-rule">
+      {/* z-40 keeps the bar (and the open mobile menu) above page-level sticky
+          layers such as ScrollStack's pinned cards and its z-30 year pill. The
+          bar goes fully opaque while the menu is open so nothing bleeds through. */}
+      <nav
+        className={`sticky top-0 z-40 border-b border-rule ${
+          isMenuOpen ? 'bg-paper' : 'bg-paper/85 backdrop-blur-sm'
+        }`}
+      >
         <div className="container mx-auto px-6 py-4">
           <div className="flex justify-between items-center">
             <Link
               href="/"
-              className="font-mono text-xs uppercase tracking-[0.2em] font-medium text-ink hover:text-signal transition-colors"
+              className="font-mono text-xs uppercase tracking-[0.2em] font-medium text-ink hover:text-signal transition-colors py-3 -my-3"
             >
               Lapscher
             </Link>
@@ -163,8 +193,10 @@ export default function Navbar() {
               {renderDarkModeToggle()}
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="p-2"
-                aria-label="Toggle menu"
+                className="w-10 h-10 -mr-2 flex items-center justify-center"
+                aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+                aria-expanded={isMenuOpen}
+                aria-controls="mobile-menu"
               >
                 <svg
                   className="w-6 h-6 text-ink"
@@ -194,8 +226,11 @@ export default function Navbar() {
 
           {/* Mobile menu */}
           {isMenuOpen && (
-            <div className="md:hidden pt-4 pb-3 border-t border-rule">
-              <div className="flex flex-col gap-4">
+            <div
+              id="mobile-menu"
+              className="md:hidden mt-4 pt-2 pb-3 border-t border-rule max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain"
+            >
+              <div className="flex flex-col">
                 {navLinks.map(({ href, label }) => {
                   const resolvedHref = href === '/' ? '/#experience' : href;
                   // Uses the same normalize() as desktop. The old check here
@@ -207,7 +242,7 @@ export default function Navbar() {
                       href={resolvedHref}
                       onClick={() => setIsMenuOpen(false)}
                       aria-current={isActive ? 'page' : undefined}
-                      className={`${monoStyles.label} transition-colors px-2 py-1
+                      className={`${monoStyles.label} transition-colors px-2 py-3
                         ${isActive
                           ? 'text-ink border-l-2 border-signal -ml-0.5 pl-2.5'
                           : 'text-muted hover:text-ink'
@@ -218,7 +253,7 @@ export default function Navbar() {
                     </Link>
                   );
                 })}
-                <div className="flex items-center gap-4 px-2 py-1">
+                <div className="flex items-center gap-4 px-2 pt-3">
                   <a
                     href={RESUME_URL}
                     target="_blank"
@@ -235,6 +270,16 @@ export default function Navbar() {
           )}
         </div>
       </nav>
+
+      {/* Tap-outside-to-close scrim. Lives outside <nav> because the nav's
+          backdrop-filter would otherwise trap this fixed element inside it. */}
+      {isMenuOpen && (
+        <div
+          aria-hidden="true"
+          onClick={() => setIsMenuOpen(false)}
+          className="md:hidden fixed inset-0 z-[35] bg-black/40"
+        />
+      )}
     </>
   );
 } 

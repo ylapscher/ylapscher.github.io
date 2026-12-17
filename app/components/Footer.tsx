@@ -13,11 +13,11 @@ export default function Footer({ textStyles }: FooterProps) {
         <p className={`text-center ${textStyles.small} text-muted`}>
           © {new Date().getFullYear()} Joe Lapscher. Made in Hoboken, New Jersey.
         </p>
-        <nav aria-label="Trust and legal" className={`flex flex-wrap justify-center gap-x-4 gap-y-2 ${textStyles.small}`}>
-          <a href="/about" className="text-muted hover:text-signal">About</a>
-          <a href="/contact" className="text-muted hover:text-signal">Contact</a>
-          <a href="/privacy" className="text-muted hover:text-signal">Privacy</a>
-          <a href="/llms.txt" className="text-muted hover:text-signal">llms.txt</a>
+        <nav aria-label="Trust and legal" className={`flex flex-wrap justify-center gap-x-2 ${textStyles.small}`}>
+          <a href="/about" className="inline-block px-2 py-2 text-muted hover:text-signal">About</a>
+          <a href="/contact" className="inline-block px-2 py-2 text-muted hover:text-signal">Contact</a>
+          <a href="/privacy" className="inline-block px-2 py-2 text-muted hover:text-signal">Privacy</a>
+          <a href="/llms.txt" className="inline-block px-2 py-2 text-muted hover:text-signal">llms.txt</a>
         </nav>
       </div>
     </footer>
