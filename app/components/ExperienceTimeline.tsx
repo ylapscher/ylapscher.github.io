@@ -9,8 +9,10 @@ import ScrollStack from './ScrollStack';
  * year rail on the left that tracks (and jumps to) the role in view.
  *
  * Cards share one minimum height so a short role fully covers a long one.
- * Logos sit in greyscale so eight brand palettes don't fight the signal
- * orange; they pick their colour back up on hover.
+ * Past roles' logos sit in greyscale so eight brand palettes don't fight the
+ * signal orange; they pick their colour back up on hover (pointer devices
+ * only, so a tap on a phone doesn't leave one stuck in colour). The current
+ * role keeps its colour.
  */
 function ExperienceCard({ experience, current }: { experience: Experience; current: boolean }) {
   const isClickable = Boolean(experience.link);
@@ -44,8 +46,11 @@ function ExperienceCard({ experience, current }: { experience: Experience; curre
               alt={experience.image.alt}
               width={40}
               height={40}
-              className="w-full h-full object-contain grayscale opacity-75 transition duration-300
-                         group-hover:grayscale-0 group-hover:opacity-100"
+              className={`w-full h-full object-contain transition duration-300 ${
+                current
+                  ? ''
+                  : 'grayscale opacity-75 [@media(hover:hover)]:group-hover:grayscale-0 [@media(hover:hover)]:group-hover:opacity-100'
+              }`}
             />
           </div>
         )}
