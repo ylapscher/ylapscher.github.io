@@ -3,6 +3,7 @@
  * Used by the Netlify edge negotiator and by tests.
  */
 
+import { costReductionPages } from '../data/industries-data';
 import { projects } from '../data/projects-data';
 
 const STATIC_MARKDOWN_PAGES: Readonly<Record<string, string>> = {
@@ -22,8 +23,13 @@ const PROJECT_MARKDOWN_PAGES = Object.fromEntries(
   projects.map((project) => [`/portfolio/${project.slug}`, `/portfolio/${project.slug}.md`])
 ) as Readonly<Record<string, string>>;
 
+const COST_REDUCTION_MARKDOWN_PAGES = Object.fromEntries(
+  costReductionPages.map(({ path }) => [path, `${path}.md`])
+) as Readonly<Record<string, string>>;
+
 export const MARKDOWN_PAGES: Readonly<Record<string, string>> = {
   ...STATIC_MARKDOWN_PAGES,
+  ...COST_REDUCTION_MARKDOWN_PAGES,
   ...PROJECT_MARKDOWN_PAGES,
 };
 

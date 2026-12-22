@@ -10,7 +10,7 @@
     "lint": "next lint",
     "clean": "rm -rf .next out",
     "agent-files": "tsx scripts/write-agent-files.ts",
-    "test": "tsx scripts/write-agent-files.ts && tsx --test app/lib/accept.test.ts && tsx --test app/lib/structured-data.test.ts && node --test scripts/agent-files.test.mjs",
+    "test": "tsx scripts/write-agent-files.ts && tsx --test app/lib/accept.test.ts && tsx --test app/lib/answer-question.test.ts && tsx --test app/lib/structured-data.test.ts && node --test scripts/agent-files.test.mjs",
     "test:export": "node --test scripts/verify-agent-export.mjs"
   },
   "dependencies": {

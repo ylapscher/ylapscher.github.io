@@ -4,7 +4,8 @@ Use this page when a person or agent needs to reach Joe Lapscher (also Yoel Laps
 
 **Email:** yoel@lapscher.com
 **Booking (15-minute intro):** https://cal.com/joe-erc/15min
-**Form:** POST name, email, and message to the HTML form on https://lapscher.com/contact (Formspree). The same form is available from the chat widget on every page.
+**Form:** POST name, email, and message to the HTML form on https://lapscher.com/contact (Formspree). The "Ask a question" panel on every page gives automated answers from this site and offers the same form.
+**For agents:** the form is described in OpenAPI at https://lapscher.com/.well-known/openapi.json
 **LinkedIn:** https://www.linkedin.com/in/ylapscher/
 **Location:** Hoboken, New Jersey, US
 **Canonical site:** https://lapscher.com

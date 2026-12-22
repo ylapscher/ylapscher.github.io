@@ -123,6 +123,36 @@ export const websiteSchema = {
   },
 } as const;
 
+/** Service node for the cost-reduction pages. */
+export function costReductionService({
+  name,
+  description,
+  path,
+  audience = 'CEOs and CFOs of $10M–$100M manufacturers, hospitality groups, and 3PLs',
+}: {
+  name: string;
+  description: string;
+  path: string;
+  audience?: string;
+}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    serviceType: 'Operational cost reduction',
+    name,
+    description,
+    url: `${SITE_URL}${path}`,
+    provider: { '@type': 'Person', name: SITE_NAME, url: SITE_URL },
+    areaServed: { '@type': 'Country', name: 'United States' },
+    audience: { '@type': 'BusinessAudience', audienceType: audience },
+    offers: {
+      '@type': 'Offer',
+      description: 'Contingency: a share of verified savings, charged once realized. No savings, no fee.',
+      url: BOOKING_URL,
+    },
+  };
+}
+
 export function breadcrumbList(items: ReadonlyArray<{ name: string; url: string }>) {
   return {
     '@context': 'https://schema.org',

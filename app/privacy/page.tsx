@@ -40,9 +40,15 @@ export default function PrivacyPage() {
         <Link href="/contact" className="text-signal underline">
           /contact
         </Link>{' '}
-        and the chat widget collect name, email, and message and post to Formspree
+        and the note form in the question panel collect name, email, and message and post to Formspree
         (form id xwpkjbzj). Use that channel only if you want a reply. Do not send
         secrets, health information, or payment card numbers through the form.
+      </p>
+      <h2 className="text-2xl font-bold text-ink">Question panel</h2>
+      <p>
+        The &ldquo;Ask a question&rdquo; panel matches what you type to answers written
+        in advance. It runs in your browser: the question isn&apos;t sent to {SITE_NAME}{' '}
+        or to an AI service, and the conversation is excluded from PostHog.
       </p>
       <h2 className="text-2xl font-bold text-ink">Cookies and local storage</h2>
       <p>
@@ -66,7 +72,7 @@ export default function PrivacyPage() {
         deleted. Analytics vendors provide their own opt-out tools. This site is not
         directed at children under 13.
       </p>
-      <p>Last updated: August 2026.</p>
+      <p>Last updated: December 2026.</p>
     </TrustPage>
   );
 }
