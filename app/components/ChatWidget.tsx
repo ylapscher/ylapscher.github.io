@@ -1,20 +1,34 @@
 'use client';
 
-import { useEffect, useState, FormEvent } from 'react';
+import { useEffect, useRef, useState, FormEvent } from 'react';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ChatBubbleOvalLeftIcon, XMarkIcon } from '@heroicons/react/24/outline';
-import { FORMSPREE_ENDPOINT } from '../lib/site';
+import NoteForm from './NoteForm';
+import { faqsById, suggestedFaqIds, type Faq } from '../data/faq-data';
+import { answerQuestion } from '../lib/answer-question';
+import { BOOKING_URL } from '../lib/site';
 
-type FormData = {
-  name: string;
-  email: string;
-  message: string;
-};
+/** `answer` is null when no prewritten answer matched. */
+type Exchange = { id: number; question: string; answer: Faq | null };
 
-const FORM_ENDPOINT = FORMSPREE_ENDPOINT;
+const suggested = faqsById(suggestedFaqIds);
 
+const linkButton = 'py-1.5 text-sm font-semibold text-signal hover:brightness-110';
+
+/**
+ * Site-wide Q&A panel. Answers come from app/data/faq-data.ts and are matched
+ * in the browser, so questions never leave the page.
+ */
 export default function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
+  const [view, setView] = useState<'questions' | 'note'>('questions');
+  const [draft, setDraft] = useState('');
+  const [exchanges, setExchanges] = useState<Exchange[]>([]);
+  const openButton = useRef<HTMLButtonElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const latest = useRef<HTMLDivElement>(null);
+
   // On the home page the button would sit on top of the hero portrait (on
   // phones especially), so it waits until the visitor has scrolled past it.
   const pathname = usePathname();
@@ -28,76 +42,46 @@ export default function ChatWidget() {
     return () => window.removeEventListener('scroll', onScroll);
   }, [deferUntilScrolled]);
   const showButton = !isOpen && (!deferUntilScrolled || scrolledPastHero);
-  const [formData, setFormData] = useState<FormData>({
-    name: '',
-    email: '',
-    message: ''
-  });
-  const [formStatus, setFormStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
-  const [emailError, setEmailError] = useState<string>('');
 
-  const validateEmail = (email: string) => {
-    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!email) {
-      setEmailError('Email is required');
-      return false;
-    }
-    if (!regex.test(email)) {
-      setEmailError('Please enter a valid email address');
-      return false;
-    }
-    setEmailError('');
-    return true;
+  useEffect(() => {
+    if (isOpen && view === 'questions') input.current?.focus();
+  }, [isOpen, view]);
+
+  useEffect(() => {
+    latest.current?.scrollIntoView({ block: 'nearest' });
+  }, [exchanges]);
+
+  const close = () => {
+    setIsOpen(false);
+    setView('questions');
+    // The button is hidden until React commits the closed state.
+    requestAnimationFrame(() => openButton.current?.focus({ preventScroll: true }));
   };
 
-  const handleSubmit = async (e: FormEvent) => {
+  const add = (question: string, answer: Faq | null) =>
+    setExchanges((current) => [...current, { id: current.length, question, answer }]);
+
+  const ask = (e: FormEvent) => {
     e.preventDefault();
-    
-    if (!validateEmail(formData.email)) {
-      return;
-    }
-    
-    // Check if all required fields are filled
-    if (!formData.name || !formData.email || !formData.message) {
-      setFormStatus('error');
-      return;
-    }
-    
-    setFormStatus('submitting');
-    
-    try {
-      const response = await fetch(FORM_ENDPOINT, {
-        method: 'POST',
-        body: JSON.stringify(formData),
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json'
-        },
-      });
-      
-      if (response.ok) {
-        setFormStatus('success');
-        setFormData({ name: '', email: '', message: '' });
-        
-        setTimeout(() => {
-          setIsOpen(false);
-          setFormStatus('idle');
-        }, 2000);
-      } else {
-        setFormStatus('error');
-      }
-    } catch (err) {
-      setFormStatus('error');
-    }
+    const question = draft.trim();
+    if (!question) return;
+    add(question, answerQuestion(question));
+    setDraft('');
   };
 
   return (
-    <div className="fixed bottom-4 right-4 z-50">
-      {/* Chat Button */}
+    <div
+      className="fixed bottom-4 right-4 z-50"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && isOpen) close();
+      }}
+    >
       <button
-        onClick={() => setIsOpen(!isOpen)}
-        aria-label={isOpen ? 'Close contact form' : 'Message: open contact form'}
+        ref={openButton}
+        type="button"
+        onClick={() => setIsOpen(true)}
         aria-expanded={isOpen}
+        aria-controls="question-panel"
         tabIndex={showButton ? 0 : -1}
         className={`${isOpen ? 'hidden' : 'flex'} ${
           showButton ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
@@ -106,109 +90,123 @@ export default function ChatWidget() {
           focus-visible:outline-offset-2 focus-visible:outline-signal`}
       >
         <ChatBubbleOvalLeftIcon className="w-5 h-5" aria-hidden="true" />
-        <span className="font-mono text-[11px] uppercase tracking-util font-semibold">Message</span>
+        <span className="font-mono text-[11px] uppercase tracking-util font-semibold">Ask a question</span>
       </button>
 
-      {/* Chat Window */}
-      <div className={`${
-        isOpen ? 'flex' : 'hidden'
-      } flex-col absolute bottom-0 right-0 w-[calc(100vw-2rem)] sm:w-96 h-[calc(100vh-8rem)] sm:h-[450px] max-h-[500px] bg-paper border border-rule-hi shadow-[6px_6px_0_0_var(--rule)]`}>
-        {/* Header */}
-        <div className="flex items-center justify-between p-3 border-b border-rule">
-          <h3 className="text-lg font-semibold">Send a note</h3>
+      {/* ph-no-capture keeps the conversation out of PostHog events and replays. */}
+      <div
+        id="question-panel"
+        role="dialog"
+        aria-labelledby="question-panel-title"
+        className={`${
+          isOpen ? 'flex' : 'hidden'
+        } ph-no-capture flex-col absolute bottom-0 right-0 w-[calc(100vw-2rem)] sm:w-96 h-[calc(100dvh-8rem)] max-h-[560px] bg-paper border border-rule-hi shadow-[6px_6px_0_0_var(--rule)]`}
+      >
+        <div className="flex items-start justify-between gap-3 p-3 border-b border-rule">
+          <div>
+            <h2 id="question-panel-title" className="text-lg font-semibold">
+              {view === 'note' ? 'Send Joe a note' : 'Ask a question'}
+            </h2>
+            {view === 'questions' && (
+              <p className="text-sm text-muted">Automated answers from this site</p>
+            )}
+          </div>
           <button
-            onClick={() => setIsOpen(false)}
-            aria-label="Close contact form"
+            type="button"
+            onClick={close}
+            aria-label="Close"
             className="p-1 text-muted hover:text-signal transition-colors"
           >
-            <XMarkIcon className="w-6 h-6" />
+            <XMarkIcon className="w-6 h-6" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Form */}
-        <div className="flex-1 overflow-y-auto p-3">
-          <form 
-            action={FORM_ENDPOINT} 
-            method="POST" 
-            onSubmit={handleSubmit} 
-            className="space-y-3"
-          >
-            <div>
-              <label htmlFor="name" className="block text-sm font-medium mb-1">
-                Name
-              </label>
-              <input
-                type="text"
-                id="name"
-                name="name"
-                required
-                className="w-full px-3 py-2 border border-rule-hi bg-paper focus:ring-2 focus:ring-signal outline-none transition-shadow"
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              />
-            </div>
-            
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium mb-1">
-                Email
-              </label>
-              <input
-                type="email"
-                id="email"
-                name="_replyto"
-                required
-                className={`w-full px-3 py-2 rounded border ${
-                  emailError ? 'border-red-500' : 'border-rule-hi'
-                } bg-paper focus:ring-2 focus:ring-signal outline-none transition-shadow`}
-                value={formData.email}
-                onChange={(e) => {
-                  setFormData({ ...formData, email: e.target.value });
-                  validateEmail(e.target.value);
-                }}
-                onBlur={(e) => validateEmail(e.target.value)}
-              />
-              {emailError && (
-                <p className="mt-1 text-sm text-red-500">{emailError}</p>
-              )}
-            </div>
-            
-            <div>
-              <label htmlFor="message" className="block text-sm font-medium mb-1">
-                Message
-              </label>
-              <textarea
-                id="message"
-                name="message"
-                required
-                rows={3}
-                className="w-full px-3 py-2 border border-rule-hi bg-paper focus:ring-2 focus:ring-signal outline-none transition-shadow resize-none"
-                value={formData.message}
-                onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-              />
+        {view === 'note' ? (
+          <div className="flex-1 overflow-y-auto p-3">
+            <button type="button" onClick={() => setView('questions')} className={`${linkButton} mb-2`}>
+              <span aria-hidden="true">&larr;</span> Back to questions
+            </button>
+            <NoteForm onSent={close} />
+          </div>
+        ) : (
+          <>
+            <div className="flex-1 overflow-y-auto p-3">
+              <ul className="flex flex-wrap gap-2" aria-label="Suggested questions">
+                {suggested.map((faq) => (
+                  <li key={faq.id}>
+                    <button
+                      type="button"
+                      onClick={() => add(faq.question, faq)}
+                      className="px-3 py-2 text-left text-sm border border-rule-hi hover:border-signal hover:text-signal transition-colors"
+                    >
+                      {faq.question}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <div role="log" aria-live="polite" aria-label="Answers">
+                {exchanges.map(({ id, question, answer }, i) => (
+                  <div
+                    key={id}
+                    ref={i === exchanges.length - 1 ? latest : undefined}
+                    className="mt-5 text-sm leading-relaxed"
+                  >
+                    <p className="font-semibold text-ink break-words">{question}</p>
+                    {answer ? (
+                      <>
+                        <p className="mt-1 text-muted">{answer.answer}</p>
+                        {answer.link && (
+                          <Link href={answer.link.href} className={`${linkButton} inline-block`}>
+                            {answer.link.label} <span aria-hidden="true">&rarr;</span>
+                          </Link>
+                        )}
+                      </>
+                    ) : (
+                      <p className="mt-1 text-muted">
+                        I don&rsquo;t have an answer to that here. Try different wording, book a
+                        call, or send Joe a note.
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
 
-            <button
-              type="submit"
-              disabled={formStatus === 'submitting'}
-              className="w-full bg-signal text-white font-semibold py-2 px-4 rounded hover:brightness-110 transition disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {formStatus === 'submitting' ? 'Sending...' : 'Send Message'}
-            </button>
-            
-            {formStatus === 'success' && (
-              <p className="text-green-600 dark:text-green-400 text-sm text-center">
-                Thanks for reaching out!
-              </p>
-            )}
-            
-            {formStatus === 'error' && (
-              <p className="text-red-600 dark:text-red-400 text-sm text-center">
-                Failed to send message. Please try again.
-              </p>
-            )}
-          </form>
-        </div>
+            <div className="border-t border-rule p-3">
+              <form onSubmit={ask} className="flex gap-2">
+                <label htmlFor="question-input" className="sr-only">
+                  Your question
+                </label>
+                <input
+                  ref={input}
+                  id="question-input"
+                  type="text"
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  placeholder="Type a question"
+                  autoComplete="off"
+                  maxLength={300}
+                  className="min-w-0 flex-1 px-3 py-2 border border-rule-hi bg-paper focus:ring-2 focus:ring-signal outline-none"
+                />
+                <button
+                  type="submit"
+                  className="bg-signal text-signal-ink font-semibold text-sm px-4 hover:brightness-110 transition"
+                >
+                  Ask
+                </button>
+              </form>
+              <div className="mt-2 flex flex-wrap justify-between gap-x-4">
+                <a href={BOOKING_URL} target="_blank" rel="noopener noreferrer" className={linkButton}>
+                  Book a 15-min call <span aria-hidden="true">&#8599;</span>
+                </a>
+                <button type="button" onClick={() => setView('note')} className={linkButton}>
+                  Send Joe a note
+                </button>
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
-} 
+}

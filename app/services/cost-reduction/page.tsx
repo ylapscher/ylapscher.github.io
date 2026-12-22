@@ -1,9 +1,21 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageHeader from '../../components/PageHeader';
+import BookReviewLink from '../../components/BookReviewLink';
+import CaseStudies from '../../components/CaseStudies';
+import {
+  CostReductionLinks,
+  DataNeededSection,
+  FaqSection,
+  StartSection,
+} from '../../components/CostReductionSections';
+import JsonLd from '../../components/JsonLd';
 import { costReductionSteps, spendCategories } from '../../data/services-data';
-import { BOOKING_URL } from '../../lib/site';
+import { SITE_NAME, SITE_URL } from '../../lib/site';
+import { breadcrumbList, costReductionService } from '../../lib/structured-data';
 import { monoStyles } from '../../lib/typography';
+
+const PATH = '/services/cost-reduction';
 
 export const metadata: Metadata = {
   title: 'Cost reduction',
@@ -18,6 +30,20 @@ export const metadata: Metadata = {
 export default function CostReduction() {
   return (
     <main className="container mx-auto px-4 sm:px-6 py-12 max-w-4xl">
+      <JsonLd
+        data={costReductionService({
+          name: 'Contingency cost reduction',
+          description: 'Indirect spend review and negotiation for $10M–$100M companies. No savings, no fee.',
+          path: PATH,
+        })}
+      />
+      <JsonLd
+        data={breadcrumbList([
+          { name: SITE_NAME, url: SITE_URL },
+          { name: 'Services', url: `${SITE_URL}/services` },
+          { name: 'Cost reduction', url: `${SITE_URL}${PATH}` },
+        ])}
+      />
       <div className="mb-14">
         <PageHeader eyebrow="§ Services / Cost reduction" title={<>Most companies overpay on bills nobody reviews. <span className="text-signal">That&rsquo;s where I come in.</span></>}>
           Through Expense Reduction Coaching, I help CEOs and CFOs of $10M–$100M
@@ -25,19 +51,14 @@ export default function CostReduction() {
           no fee.
         </PageHeader>
         <div className="-mt-4 flex flex-wrap items-center gap-x-6 gap-y-4">
-          <a
-            href={BOOKING_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-block bg-signal text-signal-ink font-semibold text-sm py-3 px-5 hover:brightness-110
-                       focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal transition"
-          >
-            Book a 15-min savings review
-          </a>
+          <BookReviewLink />
           <Link href="/services" className="text-sm font-semibold text-ink border-b border-rule-hi pb-0.5 hover:border-signal hover:text-signal transition-colors">
             All services &rarr;
           </Link>
         </div>
+        <nav aria-label="Cost reduction by industry" className="mt-8">
+          <CostReductionLinks />
+        </nav>
       </div>
 
       <section aria-labelledby="categories" className="mb-20">
@@ -72,20 +93,19 @@ export default function CostReduction() {
         </ol>
       </section>
 
-      <section className="border-t border-rule pt-14">
-        <PageHeader as="h2" eyebrow="§ Start" title="See what you could save">
-          A 15-minute call is enough to tell whether a review is worth it. If I don&rsquo;t
-          find savings, you don&rsquo;t pay.
+      <section id="results" className="mb-20 scroll-mt-24">
+        <PageHeader as="h2" eyebrow="§ Results" title="What reviews have found">
+          Published results from Expense Reduction Coaching clients in manufacturing,
+          hospitality, and logistics.
         </PageHeader>
-        <a
-          href={BOOKING_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="-mt-4 inline-block bg-signal text-signal-ink font-semibold text-sm py-3 px-5 hover:brightness-110 transition"
-        >
-          Book a 15-min savings review
-        </a>
+        <CaseStudies />
       </section>
+
+      <DataNeededSection />
+
+      <FaqSection ids={['fee', 'time', 'vendors', 'fit']} />
+
+      <StartSection current={PATH} />
     </main>
   );
 }

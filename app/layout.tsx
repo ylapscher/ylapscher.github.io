@@ -116,6 +116,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <GoogleAnalytics />
         <link rel="describedby" href={`${SITE_URL}/llms.txt`} />
+        <link rel="service-desc" type="application/json" href={`${SITE_URL}/.well-known/openapi.json`} />
         {/* theme-color, favicons and the manifest now come from the
             Metadata/Viewport exports above -- declaring them twice made the
             App Router emit duplicate <link rel="icon"> tags. */}

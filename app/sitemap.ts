@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 
+import { costReductionPages } from './data/industries-data';
 import { projects } from './data/projects-data';
 import { SITE_URL } from './lib/site';
 
@@ -21,7 +22,12 @@ const routes: ReadonlyArray<{
   { path: '/contact', priority: 0.8, changeFrequency: 'yearly' },
   { path: '/portfolio', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/privacy', priority: 0.7, changeFrequency: 'yearly' },
-  { path: '/services/cost-reduction', priority: 0.8, changeFrequency: 'yearly' },
+  { path: '/services/cost-reduction', priority: 0.9, changeFrequency: 'monthly' },
+  ...costReductionPages.map(({ path }) => ({
+    path,
+    priority: 0.8,
+    changeFrequency: 'monthly' as const,
+  })),
   { path: '/services/guidance', priority: 0.6, changeFrequency: 'yearly' },
   { path: '/hobbies', priority: 0.5, changeFrequency: 'yearly' },
   { path: '/travel', priority: 0.5, changeFrequency: 'yearly' },

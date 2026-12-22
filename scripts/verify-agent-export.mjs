@@ -118,4 +118,31 @@ describe('static export is agent-readable', () => {
     assert.ok(read('contact.md').length >= 500);
     assert.ok(read('privacy.md').length >= 500);
   });
+
+  it('cost-reduction pages carry proof and data needs without JavaScript', () => {
+    const expected = {
+      'services/cost-reduction': ['$165,000', '$68,600', '$16,000'],
+      'services/cost-reduction/manufacturers': ['$68,600', '$41,000'],
+      'services/cost-reduction/hospitality': ['$165,000', '$250,000'],
+      'services/cost-reduction/3pl': ['$16,000'],
+    };
+    const sitemap = read('sitemap.xml');
+    const home = read('index.html');
+    for (const [path, figures] of Object.entries(expected)) {
+      const text = visibleText(read(`${path}.html`));
+      for (const figure of figures) assert.ok(text.includes(figure), `${path} missing ${figure}`);
+      assert.match(text, /CSV, Excel, and PDF/);
+      assert.ok(sitemap.includes(`https://lapscher.com/${path}<`), `${path} not in sitemap`);
+      assert.ok(home.includes(`href="/${path}"`), `${path} not linked from home`);
+    }
+    const fees = 'services/cost-reduction/contingency-fees';
+    assert.match(read(`${fees}.html`), /<h1[\s>]/i);
+    assert.ok(sitemap.includes(`https://lapscher.com/${fees}<`));
+  });
+
+  it('exports the OpenAPI description', () => {
+    for (const rel of ['openapi.json', '.well-known/openapi.json']) {
+      assert.match(JSON.parse(read(rel)).openapi, /^3\.1/);
+    }
+  });
 });

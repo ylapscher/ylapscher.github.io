@@ -38,4 +38,32 @@ describe('committed agent files follow published formats', () => {
       assert.match(text, /^# /m);
     }
   });
+
+  const costReductionPages = ['manufacturers', 'hospitality', '3pl', 'contingency-fees'];
+
+  it('cost-reduction pages have markdown twins listed in llms.txt', () => {
+    const llms = read('llms.txt');
+    for (const slug of costReductionPages) {
+      const rel = `services/cost-reduction/${slug}.md`;
+      assert.match(read(rel), /cal\.com\/joe-erc\/15min/);
+      assert.ok(llms.includes(`https://lapscher.com/${rel}`), `${rel} not in llms.txt`);
+    }
+  });
+
+  it('OpenAPI is published at both paths and points at the live form', () => {
+    assert.equal(read('openapi.json'), read('.well-known/openapi.json'));
+    const spec = JSON.parse(read('openapi.json'));
+    assert.match(spec.openapi, /^3\.1/);
+    const form = spec.paths['/f/xwpkjbzj'];
+    assert.equal(form.servers[0].url, 'https://formspree.io');
+    assert.equal(form.post.operationId, 'sendMessage');
+    for (const path of Object.keys(spec.paths).filter((p) => p !== '/f/xwpkjbzj')) {
+      assert.ok(read(path.slice(1)).length > 0, `${path} is described but not published`);
+    }
+  });
+
+  it('the Pages deploy keeps hidden folders, or /.well-known would 404', () => {
+    const workflow = readFileSync(join(process.cwd(), '.github/workflows/deploy.yml'), 'utf8');
+    assert.match(workflow, /include-hidden-files: true/);
+  });
 });

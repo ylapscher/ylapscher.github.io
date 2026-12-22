@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import PageHeader from './PageHeader';
+import { CostReductionLinks } from './CostReductionSections';
 import ServiceGlyph from './ServiceGlyph';
 import { services } from '../data/services-data';
 import { monoStyles } from '../lib/typography';
@@ -38,6 +39,10 @@ export default function WorkWithMe() {
           </li>
         ))}
       </ul>
+      <nav aria-label="Cost reduction by industry" className="mt-8">
+        <p className={`${monoStyles.eyebrow} mb-1`}>Cost reduction for</p>
+        <CostReductionLinks />
+      </nav>
     </section>
   );
 }

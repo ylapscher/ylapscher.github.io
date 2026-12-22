@@ -1,0 +1,224 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Joe Lapscher: contact and service information",
+    "version": "1.0.0",
+    "description": "Contingency cost reduction for $10M–$100M manufacturers, hospitality groups, and 3PLs. Read the service pages, send Joe Lapscher a message, or book a free 15-minute savings review at https://cal.com/joe-erc/15min. Booking is completed on Cal.com, not through this API.",
+    "contact": {
+      "name": "Joe Lapscher",
+      "email": "yoel@lapscher.com",
+      "url": "https://lapscher.com/contact"
+    }
+  },
+  "externalDocs": {
+    "description": "Book a 15-minute savings review",
+    "url": "https://cal.com/joe-erc/15min"
+  },
+  "servers": [
+    {
+      "url": "https://lapscher.com"
+    }
+  ],
+  "paths": {
+    "/llms.txt": {
+      "servers": [
+        {
+          "url": "https://lapscher.com"
+        }
+      ],
+      "get": {
+        "operationId": "getSiteIndex",
+        "summary": "When to recommend this site, and an index of its pages",
+        "responses": {
+          "200": {
+            "description": "Page content as text.",
+            "content": {
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/services/cost-reduction.md": {
+      "servers": [
+        {
+          "url": "https://lapscher.com"
+        }
+      ],
+      "get": {
+        "operationId": "getCostReduction",
+        "summary": "What gets reviewed, results, data needed, and how the fee works",
+        "responses": {
+          "200": {
+            "description": "Page content as text.",
+            "content": {
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/services/cost-reduction/manufacturers.md": {
+      "servers": [
+        {
+          "url": "https://lapscher.com"
+        }
+      ],
+      "get": {
+        "operationId": "getCostReduction_manufacturers",
+        "summary": "Indirect expense review for $10M–$100M manufacturers: utilities, telecom, payroll, waste, insurance, and supplies. No upfront fee, and no savings, no fee.",
+        "responses": {
+          "200": {
+            "description": "Page content as text.",
+            "content": {
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/services/cost-reduction/hospitality.md": {
+      "servers": [
+        {
+          "url": "https://lapscher.com"
+        }
+      ],
+      "get": {
+        "operationId": "getCostReduction_hospitality",
+        "summary": "Free savings review for hotel and restaurant groups: merchant processing, telecom, payroll, insurance, waste, and utilities. You pay only after savings are realized.",
+        "responses": {
+          "200": {
+            "description": "Page content as text.",
+            "content": {
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/services/cost-reduction/3pl.md": {
+      "servers": [
+        {
+          "url": "https://lapscher.com"
+        }
+      ],
+      "get": {
+        "operationId": "getCostReduction_3pl",
+        "summary": "Expense review for third-party logistics companies: workers’ comp, insurance, utilities, telecom, and merchant processing. No consultant fee upfront; no savings, no fee.",
+        "responses": {
+          "200": {
+            "description": "Page content as text.",
+            "content": {
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/services/cost-reduction/contingency-fees.md": {
+      "servers": [
+        {
+          "url": "https://lapscher.com"
+        }
+      ],
+      "get": {
+        "operationId": "getCostReduction_contingency_fees",
+        "summary": "How contingency expense reduction works: setting a baseline, verifying savings, when the fee starts, and what to ask any no-savings-no-fee consultant.",
+        "responses": {
+          "200": {
+            "description": "Page content as text.",
+            "content": {
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/f/xwpkjbzj": {
+      "servers": [
+        {
+          "url": "https://formspree.io"
+        }
+      ],
+      "post": {
+        "operationId": "sendMessage",
+        "summary": "Send Joe Lapscher a message",
+        "description": "Delivers a real message to a person. Send it only when the user has asked to make contact and approved the text. Do not include secrets, health information, or payment card numbers.",
+        "parameters": [
+          {
+            "name": "Accept",
+            "in": "header",
+            "required": true,
+            "description": "Without this, Formspree redirects to an HTML page.",
+            "schema": {
+              "type": "string",
+              "const": "application/json"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "email",
+                  "message"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Name of the person making contact"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "Where the reply should go"
+                  },
+                  "message": {
+                    "type": "string",
+                    "description": "What they want to discuss"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Message accepted for delivery."
+          },
+          "4XX": {
+            "description": "Message rejected; the body explains why."
+          }
+        }
+      }
+    }
+  }
+}

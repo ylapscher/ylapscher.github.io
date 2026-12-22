@@ -104,3 +104,19 @@ export const costReductionSteps: ReadonlyArray<{
     when: 'Ongoing',
   },
 ];
+
+/** What a client hands over. Shown on the cost-reduction pages and the Q&A. */
+export const dataNeeded: ReadonlyArray<{ title: string; body: string }> = [
+  {
+    title: 'What to send',
+    body: 'Recent invoices and current vendor contracts. An accounts payable or vendor-spend export helps show where to look first.',
+  },
+  {
+    title: 'Which systems it works with',
+    body: 'Any accounting, ERP, payroll, or point-of-sale system that can export or print a report. CSV, Excel, and PDF files all work.',
+  },
+  {
+    title: 'What I don’t need',
+    body: 'No software to install, no login to your systems, and no financial statements.',
+  },
+];
